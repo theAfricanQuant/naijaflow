@@ -1,0 +1,26 @@
+[project]
+name = "naijaflow"
+version = "0.1.0"
+description = "A resilient, async-first Python framework for orchestrating complex workflows."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+authors = [
+    { name = "NaijaFlow Contributors" }
+]
+dependencies = [
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.scripts]
+test = "pytest"
