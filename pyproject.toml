@@ -17,6 +17,10 @@ dev = [
     "pytest",
     "pytest-asyncio",
 ]
+examples = [
+    "openai",
+    "python-dotenv",
+]
 
 [build-system]
 requires = ["hatchling"]

@@ -96,6 +96,15 @@ class Checkpoint(Generic[TCargo, TPassengers]):
     def __init__(self):
         self._routes: Dict[str, 'Checkpoint'] = {}
         self._traffic: List[Movement] = []
+        self._vehicle: Optional[Vehicle] = None
+
+    @property
+    def cargo(self) -> TCargo:
+        """Access the vehicle's cargo. Only available inside `process`."""
+        if self._vehicle is None:
+            # This should not happen in a correctly executed Expressway
+            raise AttributeError("cargo is only accessible during a Checkpoint's process execution.")
+        return self._vehicle.cargo
 
     def check_papers(self, vehicle: Vehicle[TCargo, TPassengers]) -> Any:
         if self.PassengerManifest and isinstance(vehicle.passengers, dict):
@@ -127,17 +136,21 @@ class Checkpoint(Generic[TCargo, TPassengers]):
     async def _operate(self, vehicle: Vehicle[TCargo, TPassengers]) -> List[Movement]:
         """Internal method to execute the full lifecycle of the checkpoint."""
         self._traffic = []
-        log_gist("ENTER", checkpoint=self.__class__.__name__, plate=vehicle.plate_number)
-        
-        papers = self.check_papers(vehicle)
-        result = await self.process(papers)
-        self.release(vehicle, papers, result)
-        
-        log_gist("EXIT", checkpoint=self.__class__.__name__, plate=vehicle.plate_number)
-        
-        if not self._traffic:
-            return [Movement("express", None)]
-        return self._traffic
+        self._vehicle = vehicle
+        try:
+            log_gist("ENTER", checkpoint=self.__class__.__name__, plate=vehicle.plate_number)
+            
+            papers = self.check_papers(vehicle)
+            result = await self.process(papers)
+            self.release(vehicle, papers, result)
+            
+            log_gist("EXIT", checkpoint=self.__class__.__name__, plate=vehicle.plate_number)
+            
+            if not self._traffic:
+                return [Movement("express", None)]
+            return self._traffic
+        finally:
+            self._vehicle = None
 
 
 # --- Orchestrator ---
